@@ -392,7 +392,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
     },
     {
       text: `Do one qualifying action each week on ${p.name}, such as a deposit, a swap, a borrow or a vote.`,
-      cost: `about ${gas} a week`,
+      cost: `${gas} a week`,
       time: '10 minutes a week',
     },
     {

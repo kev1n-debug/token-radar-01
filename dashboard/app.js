@@ -103,7 +103,7 @@
     var steps = [
       { text: 'Set up a fresh wallet that holds only the funds you plan to farm, and store its seed phrase offline on paper.', cost: 'nothing to set up, and gas for the first deposit is covered in step 2', time: '5 minutes' },
       { text: action, cost: '$' + capital + ' of capital plus ' + gas + ' for the transaction', time: '15 minutes to set up' },
-      { text: 'Do one qualifying action each week on ' + row.name + ', such as a deposit, a swap, a borrow or a vote.', cost: 'about ' + gas + ' a week', time: '10 minutes a week' },
+      { text: 'Do one qualifying action each week on ' + row.name + ', such as a deposit, a swap, a borrow or a vote.', cost: gas + ' a week', time: '10 minutes a week' },
       { text: 'Keep the position open for at least ' + hold + ' days so your activity spans more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
       { text: 'When a claim opens, use only the claim link the protocol itself publishes on its own site or official account, and never pay anyone to claim for you.', cost: 'checking costs nothing, and a real claim never asks for a fee', time: '10 minutes' },
       { text: 'Log the wallet, the dates and every transaction hash, so you can repeat the position or unwind it cleanly.', cost: 'nothing but the log', time: '5 minutes' }
