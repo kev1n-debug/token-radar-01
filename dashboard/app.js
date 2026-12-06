@@ -94,19 +94,85 @@
     return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
   }
 
+  function weeklyActionsFor(row) {
+    var c = String(row.category || '').toLowerCase();
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'a deposit, a borrow or a repayment';
+    if (c.indexOf('dex') >= 0 || c.indexOf('leveraged farm') >= 0) return 'a swap, adding liquidity or removing liquidity';
+    if (c.indexOf('yield aggregator') >= 0 || c.indexOf('yield') >= 0) return 'a deposit or a withdrawal from the vault';
+    if (c.indexOf('bridge') >= 0) return 'a bridge transfer in either direction';
+    if (c.indexOf('liquid staking') >= 0 || c.indexOf('restak') >= 0) return 'a stake or an unstake';
+    if (c.indexOf('derivative') >= 0 || c.indexOf('perpetual') >= 0 || c.indexOf('options') >= 0) return 'a trade, a margin top-up or a position close';
+    if (c.indexOf('prediction') >= 0) return 'taking or settling a market position';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('onchain capital') >= 0) return 'an allocation or a reallocation between vaults';
+    if (c.indexOf('stable') >= 0) return 'a mint, a deposit or a redemption';
+    if (c.indexOf('rwa') >= 0) return 'a mint or a transfer of the asset';
+    if (c.indexOf('insurance') >= 0) return 'a cover purchase or a policy renewal';
+    if (c.indexOf('staking') >= 0) return 'a stake, a delegation change or an unstake';
+    return 'a deposit, a swap, a borrow or a vote';
+  }
+
+  function holdTextFor(row, hold) {
+    var c = String(row.category || '').toLowerCase();
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Keep the loan open for at least ' + hold + ' days';
+    if (c.indexOf('dex') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Keep the LP position open for at least ' + hold + ' days';
+    if (c.indexOf('yield aggregator') >= 0 || c.indexOf('yield') >= 0) return 'Hold the vault shares for at least ' + hold + ' days';
+    if (c.indexOf('bridge') >= 0) return 'Keep the bridged funds in the app for at least ' + hold + ' days';
+    if (c.indexOf('liquid staking') >= 0 || c.indexOf('restak') >= 0) return 'Keep the staked position open for at least ' + hold + ' days';
+    if (c.indexOf('derivative') >= 0 || c.indexOf('perpetual') >= 0 || c.indexOf('options') >= 0) return 'Keep the margin position open for at least ' + hold + ' days';
+    if (c.indexOf('prediction') >= 0) return 'Keep the market position open for at least ' + hold + ' days';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('onchain capital') >= 0) return 'Keep the allocation in the vault for at least ' + hold + ' days';
+    if (c.indexOf('stable') >= 0) return 'Hold the stable asset for at least ' + hold + ' days';
+    if (c.indexOf('rwa') >= 0) return 'Hold the yield-bearing asset for at least ' + hold + ' days';
+    if (c.indexOf('insurance') >= 0) return 'Keep the policy active for at least ' + hold + ' days';
+    if (c.indexOf('staking') >= 0) return 'Keep the staked position open for at least ' + hold + ' days';
+    return 'Keep the position open for at least ' + hold + ' days';
+  }
+
+  function claimTextFor(row) {
+    var c = String(row.category || '').toLowerCase();
+    var core = 'use only the claim link the protocol itself publishes on its own site or official account, and never pay anyone to claim for you.';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('onchain capital') >= 0) {
+      return 'When the epoch ends and a claim opens, ' + core;
+    }
+    if (c.indexOf('prediction') >= 0) {
+      return 'When the market settles and a claim opens, ' + core;
+    }
+    return 'When a claim opens, ' + core;
+  }
+
+  function logItemFor(row) {
+    var c = String(row.category || '').toLowerCase();
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'the market';
+    if (c.indexOf('dex') >= 0 || c.indexOf('leveraged farm') >= 0) return 'the pool';
+    if (c.indexOf('yield aggregator') >= 0 || c.indexOf('yield') >= 0) return 'the vault';
+    if (c.indexOf('bridge') >= 0) return 'the route';
+    if (c.indexOf('liquid staking') >= 0 || c.indexOf('restak') >= 0) return 'the stake';
+    if (c.indexOf('derivative') >= 0 || c.indexOf('perpetual') >= 0 || c.indexOf('options') >= 0) return 'the market';
+    if (c.indexOf('prediction') >= 0) return 'the market';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('onchain capital') >= 0) return 'the vault';
+    if (c.indexOf('stable') >= 0) return 'the asset';
+    if (c.indexOf('rwa') >= 0) return 'the asset';
+    if (c.indexOf('insurance') >= 0) return 'the policy';
+    if (c.indexOf('staking') >= 0) return 'the stake';
+    return 'the position';
+  }
+
   function farmSteps(row) {
     var chain = row.chains.length > 0 ? row.chains[0] : 'its main chain';
     var capital = capitalFor(row);
     var hold = holdDaysFor(row.age_days);
     var gas = gasFor(chain);
     var action = actionFor(row, capital, chain);
+    var walletText = row.chains.length > 0
+      ? 'Set up a fresh wallet on ' + chain + ' that holds only the funds you plan to farm, and store its seed phrase offline on paper.'
+      : 'Set up a fresh wallet that holds only the funds you plan to farm, and store its seed phrase offline on paper.';
     var steps = [
-      { text: 'Set up a fresh wallet that holds only the funds you plan to farm, and store its seed phrase offline on paper.', cost: 'nothing to set up, and gas for the first deposit is covered in step 2', time: '5 minutes' },
+      { text: walletText, cost: 'nothing to set up, and gas for the first deposit is covered in step 2', time: '5 minutes' },
       { text: action, cost: '$' + capital + ' of capital plus ' + gas + ' for the transaction', time: '15 minutes to set up' },
-      { text: 'Do one qualifying action each week on ' + row.name + ', such as a deposit, a swap, a borrow or a vote.', cost: gas + ' a week', time: '10 minutes a week' },
-      { text: 'Keep the position open for at least ' + hold + ' days so your activity spans more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
-      { text: 'When a claim opens, use only the claim link the protocol itself publishes on its own site or official account, and never pay anyone to claim for you.', cost: 'checking costs nothing, and a real claim never asks for a fee', time: '10 minutes' },
-      { text: 'Log the wallet, the dates and every transaction hash, so you can repeat the position or unwind it cleanly.', cost: 'nothing but the log', time: '5 minutes' }
+      { text: 'Do one qualifying action each week on ' + row.name + ', such as ' + weeklyActionsFor(row) + '.', cost: gas + ' a week', time: '10 minutes a week' },
+      { text: holdTextFor(row, hold) + ' so your activity spans more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
+      { text: claimTextFor(row), cost: 'checking costs nothing, and a real claim never asks for a fee', time: '10 minutes' },
+      { text: 'Log the wallet, ' + logItemFor(row) + ', the dates and every transaction hash, so you can repeat the position or unwind it cleanly.', cost: 'nothing but the log', time: '5 minutes' }
     ];
     return steps.map(function (step) {
       var s = step.text + ' Cost: ' + step.cost + '. Time: ' + step.time + '.';

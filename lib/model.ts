@@ -369,9 +369,78 @@ function actionFor(p: SnapshotProtocol, capital: number, chain: string): string 
   return `Deposit $${capital} of USDC into ${name} on ${chain} and keep the position open.`;
 }
 
+/** The qualifying actions a farmer repeats each week, by what the protocol does. */
+function weeklyActionsFor(p: SnapshotProtocol): string {
+  const c = (p.category ?? '').toLowerCase();
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return 'a deposit, a borrow or a repayment';
+  if (c.includes('dex') || c.includes('leveraged farm')) return 'a swap, adding liquidity or removing liquidity';
+  if (c.includes('yield aggregator') || c.includes('yield')) return 'a deposit or a withdrawal from the vault';
+  if (c.includes('bridge')) return 'a bridge transfer in either direction';
+  if (c.includes('liquid staking') || c.includes('restak')) return 'a stake or an unstake';
+  if (c.includes('derivative') || c.includes('perpetual') || c.includes('options')) return 'a trade, a margin top-up or a position close';
+  if (c.includes('prediction')) return 'taking or settling a market position';
+  if (c.includes('curator') || c.includes('allocator') || c.includes('onchain capital')) return 'an allocation or a reallocation between vaults';
+  if (c.includes('stable')) return 'a mint, a deposit or a redemption';
+  if (c.includes('rwa')) return 'a mint or a transfer of the asset';
+  if (c.includes('insurance')) return 'a cover purchase or a policy renewal';
+  if (c.includes('staking')) return 'a stake, a delegation change or an unstake';
+  return 'a deposit, a swap, a borrow or a vote';
+}
+
+/** How the hold is phrased, by what the farmer opened in step 2. */
+function holdTextFor(p: SnapshotProtocol, hold: number): string {
+  const c = (p.category ?? '').toLowerCase();
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Keep the loan open for at least ${hold} days`;
+  if (c.includes('dex') || c.includes('leveraged farm')) return `Keep the LP position open for at least ${hold} days`;
+  if (c.includes('yield aggregator') || c.includes('yield')) return `Hold the vault shares for at least ${hold} days`;
+  if (c.includes('bridge')) return `Keep the bridged funds in the app for at least ${hold} days`;
+  if (c.includes('liquid staking') || c.includes('restak')) return `Keep the staked position open for at least ${hold} days`;
+  if (c.includes('derivative') || c.includes('perpetual') || c.includes('options')) return `Keep the margin position open for at least ${hold} days`;
+  if (c.includes('prediction')) return `Keep the market position open for at least ${hold} days`;
+  if (c.includes('curator') || c.includes('allocator') || c.includes('onchain capital')) return `Keep the allocation in the vault for at least ${hold} days`;
+  if (c.includes('stable')) return `Hold the stable asset for at least ${hold} days`;
+  if (c.includes('rwa')) return `Hold the yield-bearing asset for at least ${hold} days`;
+  if (c.includes('insurance')) return `Keep the policy active for at least ${hold} days`;
+  if (c.includes('staking')) return `Keep the staked position open for at least ${hold} days`;
+  return `Keep the position open for at least ${hold} days`;
+}
+
+/** How the claim is phrased, by how the protocol pays out. */
+function claimTextFor(p: SnapshotProtocol): string {
+  const c = (p.category ?? '').toLowerCase();
+  const core = `use only the claim link the protocol itself publishes on its own site or official account, and never pay anyone to claim for you.`;
+  if (c.includes('curator') || c.includes('allocator') || c.includes('onchain capital')) {
+    return `When the epoch ends and a claim opens, ${core}`;
+  }
+  if (c.includes('prediction')) {
+    return `When the market settles and a claim opens, ${core}`;
+  }
+  return `When a claim opens, ${core}`;
+}
+
+/** What the log names besides the wallet, by what the farmer did. */
+function logItemFor(p: SnapshotProtocol): string {
+  const c = (p.category ?? '').toLowerCase();
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return 'the market';
+  if (c.includes('dex') || c.includes('leveraged farm')) return 'the pool';
+  if (c.includes('yield aggregator') || c.includes('yield')) return 'the vault';
+  if (c.includes('bridge')) return 'the route';
+  if (c.includes('liquid staking') || c.includes('restak')) return 'the stake';
+  if (c.includes('derivative') || c.includes('perpetual') || c.includes('options')) return 'the market';
+  if (c.includes('prediction')) return 'the market';
+  if (c.includes('curator') || c.includes('allocator') || c.includes('onchain capital')) return 'the vault';
+  if (c.includes('stable')) return 'the asset';
+  if (c.includes('rwa')) return 'the asset';
+  if (c.includes('insurance')) return 'the policy';
+  if (c.includes('staking')) return 'the stake';
+  return 'the position';
+}
+
 /**
  * A protocol's farm plan: six steps, each an action with a cost and a time. The plan is derived
  * from the protocol's own record (category, chains, TVL, age), never from a hand-written list.
+ * Steps 2, 3, 4, 5 and 6 vary by the protocol's category, and step 1 names its first chain,
+ * so two protocols in different categories get different plans instead of one shared template.
  */
 export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const chain = chainOf(p);
@@ -379,9 +448,13 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const hold = holdDaysFor(age);
   const gas = gasFor(chain);
   const action = actionFor(p, capital, chain);
+  const walletText =
+    p.chains.length > 0
+      ? `Set up a fresh wallet on ${chain} that holds only the funds you plan to farm, and store its seed phrase offline on paper.`
+      : `Set up a fresh wallet that holds only the funds you plan to farm, and store its seed phrase offline on paper.`;
   return [
     {
-      text: `Set up a fresh wallet that holds only the funds you plan to farm, and store its seed phrase offline on paper.`,
+      text: walletText,
       cost: 'nothing to set up, and gas for the first deposit is covered in step 2',
       time: '5 minutes',
     },
@@ -391,22 +464,22 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
       time: '15 minutes to set up',
     },
     {
-      text: `Do one qualifying action each week on ${p.name}, such as a deposit, a swap, a borrow or a vote.`,
+      text: `Do one qualifying action each week on ${p.name}, such as ${weeklyActionsFor(p)}.`,
       cost: `${gas} a week`,
       time: '10 minutes a week',
     },
     {
-      text: `Keep the position open for at least ${hold} days so your activity spans more than one snapshot.`,
+      text: `${holdTextFor(p, hold)} so your activity spans more than one snapshot.`,
       cost: `the $${capital} stays in the position`,
       time: `${hold} days`,
     },
     {
-      text: `When a claim opens, use only the claim link the protocol itself publishes on its own site or official account, and never pay anyone to claim for you.`,
+      text: claimTextFor(p),
       cost: 'checking costs nothing, and a real claim never asks for a fee',
       time: '10 minutes',
     },
     {
-      text: `Log the wallet, the dates and every transaction hash, so you can repeat the position or unwind it cleanly.`,
+      text: `Log the wallet, ${logItemFor(p)}, the dates and every transaction hash, so you can repeat the position or unwind it cleanly.`,
       cost: 'nothing but the log',
       time: '5 minutes',
     },
