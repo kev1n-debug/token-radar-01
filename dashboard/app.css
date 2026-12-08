@@ -131,3 +131,22 @@ td.rank { font-family: var(--font-num); font-weight: 700; color: var(--accent); 
   thead th:nth-child(3), tbody td:nth-child(3) { display: none; }
   .sandbox label { grid-template-columns: 1fr; gap: var(--step-1); }
 }
+
+/* radar-3: evidence strip, verdict chips, rank ranges, farm economics */
+.lede { padding: var(--step-5) 0 var(--step-4); }
+.evidence { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--step-3); margin-bottom: var(--step-4); }
+.ev-cell { background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius-panel); padding: var(--step-3) var(--step-4); }
+.ev-cell b { display: block; font-family: var(--font-num); font-size: 16px; color: var(--accent); }
+.ev-cell span { color: var(--muted); font-size: 12.5px; }
+.chip { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--border); }
+.chip.v-farm { background: rgba(74, 222, 128, 0.16); color: var(--positive); border-color: var(--positive); }
+.chip.v-marginal { background: rgba(245, 185, 66, 0.14); color: var(--gold); border-color: var(--gold); }
+.chip.v-skip { background: rgba(242, 109, 109, 0.10); color: var(--negative); }
+td.rank .range { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+td.implied { font-weight: 700; color: var(--ink); }
+.econ { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--step-3) var(--step-4); margin-bottom: var(--step-4); }
+.econ-head { font-family: var(--font-num); font-size: 13.5px; }
+.econ .note { margin-top: var(--step-2); }
+.modeldoc h3 { margin-top: var(--step-2); }
+.lanes { columns: 2; }
+@media (max-width: 900px) { .evidence { grid-template-columns: repeat(2, 1fr); } .lanes { columns: 1; } }
