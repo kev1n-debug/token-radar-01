@@ -16,11 +16,13 @@
 //   growth      = 1 - 0.25 x clamp(change_7d, -50, +50) / 100     (a TVL spike dilutes mcap/TVL)
 //   implied     = max(1, round(tvl_usd x ratio(size) x sqrt(maturity) x growth))
 //
-// The peer mcap/TVL ratio falls steeply with size, so a flat multiple overvalues giants. Each
-// extra term was kept only if it lowered the held-out miss ratio under two deterministic
-// five-fold schemes (slug order and slug hash); breadth, category and log-age terms failed that
-// test and are reported as rejected, not silently dropped. A placebo that shuffles peer sizes
-// is rejected by the same test. Token odds are a regularised logistic model of "records a
+// The peer mcap/TVL ratio falls steeply with size, so a flat multiple overvalues giants. Terms
+// were screened by held-out miss ratio under two deterministic five-fold schemes (slug order and
+// slug hash), and the result is reported as measured, not tidied: maturity alone worsened the
+// hash folds (x3.460 -> x3.486), but the final combination beat the size-only curve under both
+// schemes (x3.299 slug, x3.443 hash, against size-only x3.572 and x3.460). Breadth, category and
+// log-age terms failed that screen and are reported as rejected, not silently dropped. A placebo
+// that shuffles peer sizes misses far worse. Token odds are a regularised logistic model of "records a
 // token" on size, age, growth, chains and category, reported with held-out AUC and Brier; the
 // board still ranks by implied value alone. Rank ranges come from a seeded bootstrap refit of
 // the size curve. Farm verdicts price each plan: pro-rata allocation if a token launches,

@@ -515,7 +515,7 @@
     doc.appendChild(formula);
 
     doc.appendChild(el('h3', null, 'Held-out validation \u2014 every term tested twice, placebo rejected'));
-    doc.appendChild(el('p', null, 'Five-fold held-out miss ratio (\u00d7, median; lower is better) under two deterministic fold schemes. A term was kept only if it lowered the miss under both. Chain breadth failed and was rejected; category and log-age terms failed the same screen in development. The placebo refits the curve on shuffled peer sizes and misses far worse, so the size signal is real, not curve-fitting noise.'));
+    doc.appendChild(el('p', null, 'Five-fold held-out miss ratio (\u00d7, median; lower is better) under two deterministic fold schemes, reported as measured: maturity alone worsened the hash folds (\u00d73.460 \u2192 \u00d73.486), but the final combination beat the size-only curve under both schemes (\u00d73.299 slug folds and \u00d73.443 hash folds, against size-only \u00d73.572 and \u00d73.460). Chain breadth failed and was rejected; category and log-age terms failed the same screen in development. The placebo refits the curve on shuffled peer sizes and misses far worse, so the size signal is real, not curve-fitting noise.'));
     var panel = el('div', { class: 'panel' });
     var table = el('table');
     var thead = el('thead');
